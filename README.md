@@ -1,12 +1,13 @@
-# Islem Rebhi · Portfolio
+# Islem Rebhi, portfolio
 
-Personal site in English (`/`) and French (`/fr`), built with Next.js 16, Tailwind CSS 4 and Motion, on top of the React Bits Pro portfolio template.
+Personal site in English (`/`) and French (`/fr`), built with Next.js 16 (static export), three.js and plain CSS. The home page is a container ship where every container is a project; the GitOps EKS page has a canary release you can break. Design notes: `docs/harbour-design.md`.
 
 ## Develop
 
 ```bash
 npm install
 npm run dev        # http://localhost:3000
+npm test           # release rules of the canary demo
 npm run build      # static export to out/
 ```
 
@@ -17,12 +18,14 @@ npm run build      # static export to out/
 | Profile, projects, experience, education (English) | `lib/content.ts` |
 | French versions of that content | `lib/content-fr.ts` |
 | Interface text in both languages | `lib/i18n.ts` |
-| Case-study diagrams and lessons (both languages) | `lib/case-studies.ts` |
-| Site URL, SEO defaults | `lib/metadata.ts` (`siteConfig.url`) |
-| Portraits (light / dark, photo / dither) | `public/portrait/` |
+| Architecture and lessons per project | `lib/case-studies.ts` |
+| Container names, colours and order on the ship | `lib/cargo.ts` |
+| Release rules of the canary demo | `lib/canary.ts` |
+| 3D scenes | `components/harbour/` |
+| Still pictures shown without WebGL | `public/harbour/` |
 | CVs | `public/cv-en.pdf`, `public/cv-fr.pdf` |
 
-Pages are thin wrappers: `app/(en)/…` and `app/(fr)/fr/…` both render the shared components in `components/pages/`.
+Add `?3d` to an address to draw the 3D on a machine without a graphics card.
 
 ## Deploy
 

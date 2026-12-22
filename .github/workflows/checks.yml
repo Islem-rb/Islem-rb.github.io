@@ -31,7 +31,7 @@ jobs:
         run: npm run typecheck
       - name: Lint
         run: npm run lint
-      - name: Chat answers
+      - name: Unit tests
         run: npm test
       - name: Build the static site
         run: npm run build

@@ -1,11 +1,11 @@
 {
-  "name": "Islem Rebhi · Cloud & DevOps",
+  "name": "Islem Rebhi",
   "short_name": "Islem Rebhi",
-  "description": "Cloud & DevOps engineering student building GitOps platforms on Kubernetes.",
+  "description": "Software, cloud and DevOps engineer. Projects, experience and contact.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#eceee7",
-  "theme_color": "#0f1a26",
+  "background_color": "#12677c",
+  "theme_color": "#12677c",
   "icons": [
     {
       "src": "/icon-192.png",

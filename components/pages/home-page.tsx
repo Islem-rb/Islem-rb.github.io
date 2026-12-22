@@ -1,15 +1,22 @@
 import type { ReactNode } from "react";
 
-import { AtAGlance } from "@/components/home/at-a-glance";
-import { MapHero } from "@/components/home/map-hero";
+import { Harbour } from "@/components/harbour/harbour";
+import { Experience, Tools } from "@/components/pages/shared";
+import { CARGO } from "@/lib/cargo";
+import { getProjects } from "@/lib/content";
 import type { Lang } from "@/lib/i18n";
 
 export function HomePage({ lang }: { lang: Lang }): ReactNode {
+  const projects = getProjects(lang);
+  const crates = CARGO.flatMap(({ slug, label }) => {
+    const p = projects.find((x) => x.slug === slug);
+    return p ? [{ slug, label, name: p.name, headline: p.headline, live: p.live, figure: p.figure }] : [];
+  });
   return (
-    <main id="main-content" className="flex flex-1 flex-col">
-      <MapHero lang={lang}>
-        <AtAGlance lang={lang} />
-      </MapHero>
+    <main id="main-content">
+      <Harbour lang={lang} crates={crates} />
+      <Experience lang={lang} brief />
+      <Tools lang={lang} />
     </main>
   );
 }

@@ -7,7 +7,7 @@ import { fontVariables } from "@/components/layout/site-shell";
 import { NotFoundContent } from "@/components/pages/not-found-content";
 
 export const metadata: Metadata = {
-  title: "404 · Islem Rebhi",
+  title: "Page not found, Islem Rebhi",
   robots: { index: false, follow: false },
 };
 
@@ -17,7 +17,7 @@ export default function GlobalNotFound(): ReactNode {
   return (
     <html lang="en" suppressHydrationWarning>
       <body
-        className={`${fontVariables} min-h-screen bg-background font-sans text-foreground antialiased`}
+        className={fontVariables}
       >
         <Providers>
           <NotFoundContent />

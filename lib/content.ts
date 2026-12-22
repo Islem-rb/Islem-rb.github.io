@@ -16,7 +16,7 @@ import type { Lang } from "./i18n";
 export const profile = {
   firstName: "Islem",
   name: "Islem Rebhi",
-  role: "Cloud & DevOps Engineering Student",
+  role: "Software, cloud and DevOps engineer",
   school: "ESPRIT",
   location: "Ariana, Tunisia",
   email: "rebhiislem800@gmail.com",
