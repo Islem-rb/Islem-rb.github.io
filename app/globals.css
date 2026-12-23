@@ -80,10 +80,18 @@ section, .contact { padding-block: clamp(60px, 8vw, 108px); }
 .theme .night, .dark .theme .day { display: none; }
 .dark .theme .night { display: block; }
 
+.bar .name { gap: 12px; }
+.logo { width: 50px; height: 38px; flex: none; overflow: visible; }
+.name:hover .crate, .name:focus-visible .crate { animation: hop 0.55s var(--ease) calc(var(--i) * 0.07s); }
+.name:hover .boat { animation: rock 1.1s ease-in-out; transform-origin: 50% 80%; }
+@keyframes hop { 40% { transform: translateY(-5px); } }
+@keyframes rock { 25% { transform: rotate(-4deg); } 65% { transform: rotate(3deg); } }
+
 /* 3D stage: the still picture shows until the scene is drawn, or for good without WebGL. */
 .stage { position: relative; aspect-ratio: 7 / 5; background: center / contain no-repeat; }
 .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; touch-action: pan-y; }
-.stage.home canvas { left: -50%; width: 150%; height: 140%; }
+.stage.home canvas { left: -50%; width: 170%; height: 140%; cursor: grab; touch-action: pan-y; }
+.stage.home canvas:active { cursor: grabbing; }
 .stage[data-ready] { background-image: none !important; }
 .stage[data-ready] canvas { opacity: 1; }
 .stage.home { background-image: url("/harbour/home-day.webp"); }
@@ -117,6 +125,34 @@ section, .contact { padding-block: clamp(60px, 8vw, 108px); }
   .detail { order: 3; max-width: 34em; }
   .detail:not(:empty) { padding-top: 26px; }
 }
+
+/* Voyage. A plain list with a picture, or, with 3D, a pinned scene that scrolling drives. */
+.voyage { background: var(--sea); color: #fff; border-top: 1px solid rgb(255 255 255 / 0.18); }
+.voyage .still { margin: 28px 0 36px; width: 100%; }
+.voyage canvas, .voyage .skip-link, .voyage .ticks { display: none; }
+.voyage ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 32px; }
+.voyage h3 { font-size: 30px; margin-bottom: 10px; }
+.voyage .with { margin-top: 12px; font-weight: 600; }
+.voyage[data-live] { height: 420vh; padding: 0; }
+.voyage[data-live] .pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.voyage[data-live] .still { display: none; }
+.voyage[data-live] canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.6s; }
+.voyage[data-ready] canvas { opacity: 1; }
+.voyage[data-live] .wrap { position: relative; z-index: 1; height: 100%; display: flex; flex-direction: column; justify-content: space-between; padding-block: clamp(28px, 7vh, 72px); pointer-events: none; }
+.voyage[data-live] h2 { align-self: start; max-width: 8em; margin: 0; padding: 14px 28px 18px; background: var(--deep); }
+@media (max-width: 900px) {
+  .voyage[data-live] h2 { max-width: 100%; padding: 8px 16px 11px; font-size: clamp(23px, 6.8vw, 27px); }
+  .voyage[data-live] .wrap { padding-block: 16px; }
+}
+.voyage[data-live] .card { background: var(--deep); padding: 26px 28px 20px; width: min(430px, 100%); }
+.voyage[data-live] ol { display: grid; grid-template-columns: minmax(0, 1fr); }
+.voyage[data-live] ol > li { grid-area: 1 / 1; opacity: 0; transform: translateY(14px); transition: opacity 0.25s, transform 0.5s var(--ease); }
+.voyage[data-live] ol > li[data-on] { opacity: 1; transform: none; transition-delay: 0.15s; }
+.voyage[data-live] .ticks { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 20px; }
+.ticks i { height: 5px; background: rgb(255 255 255 / 0.22); }
+.ticks i::before { content: ""; display: block; height: 100%; background: var(--yellow); transform: scaleX(0); transform-origin: left; transition: transform 0.5s var(--ease); }
+.ticks i[data-on]::before { transform: none; }
+.voyage[data-live] .skip-link { display: inline-block; padding: 12px 0; margin-top: 4px; pointer-events: auto; }
 
 /* Release lab */
 .lab > .wrap { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 20px 48px; align-items: center; }
@@ -289,5 +325,5 @@ main h1 { animation: rise 0.9s var(--ease) both; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
 @media print {
-  .stage, .manifest, .theme, .chips, .doors::before, .doors::after, .arch::before { display: none; }
+  .stage, .manifest, .theme, .voyage, .chips, .doors::before, .doors::after, .arch::before { display: none; }
 }

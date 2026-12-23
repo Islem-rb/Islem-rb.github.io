@@ -2,7 +2,7 @@ import * as THREE from "three";
 
 import { CARGO } from "@/lib/cargo";
 
-import { box, buildCrane, buildQuay, buildShip, clamp01, container, createStage, ease, reducedMotion, steel, stencilReady } from "./kit";
+import { box, buildCrane, buildGull, buildQuay, buildShip, buildSmoke, clamp01, container, createStage, ease, reducedMotion, steel, stencilReady } from "./kit";
 
 const SIZE: [number, number, number] = [6.1, 2.7, 2.7];
 const FRONT = 1.75;
@@ -26,13 +26,14 @@ export async function mountHome(canvas: HTMLCanvasElement, onPick: (slug: string
   let sail = 0;
   let intro = still ? 1 : 0;
 
-  const stage = createStage(canvas, { angle: -0.42, height: 0.47, distance: 72, target: [1, 9.4, -4], bleed: { left: 0.5, bottom: 0.4 } }, (time, delta) => {
+  const stage = createStage(canvas, { angle: -0.42, height: 0.47, distance: 72, target: [1, 9.4, -4], bleed: { left: 0.5, right: 0.2, bottom: 0.4 }, turn: 0.5 }, (time, delta) => {
     if (!still) {
       ship.position.y = Math.sin(time / 1.4) * 0.1;
       ship.rotation.x = Math.sin(time / 1.9) * 0.005;
     }
     // Scrolling away sends the ship out of the harbour.
     if (!still) {
+      life.forEach((tick) => tick(time));
       const b = canvas.getBoundingClientRect();
       const gone = clamp01((-b.top / b.height) * 1.7);
       sail += (gone - sail) * Math.min(1, delta * 5);
@@ -88,6 +89,14 @@ export async function mountHome(canvas: HTMLCanvasElement, onPick: (slug: string
     parent.add(m);
     return m;
   };
+  const life = still
+    ? []
+    : [
+        buildSmoke(ship, [13.6, 15.8, 0]),
+        buildGull(scene, [-4, 19, 2], 7, 0),
+        buildGull(scene, [-7, 16.5, 4], 5, 2.4),
+        buildGull(scene, [9, 20.5, -4], 6, 4.1),
+      ];
   // Small waves in front of the ship, and the wake it leaves behind.
   const waves = still ? [] : Array.from({ length: 16 }, (_, i) => {
     const x = -34 + ((i * 17) % 58);
@@ -112,11 +121,13 @@ export async function mountHome(canvas: HTMLCanvasElement, onPick: (slug: string
   canvas.onpointermove = (e) => {
     hovered = e.pointerType === "mouse" ? crateAt(e) : -1;
     canvas.style.cursor = hovered < 0 ? "" : "pointer";
+    if (e.buttons) hovered = -1;
   };
   canvas.onpointerleave = () => {
     hovered = -1;
   };
   canvas.onclick = (e) => {
+    if ("dragged" in canvas.dataset) return;
     const c = CARGO[crateAt(e)];
     if (c) onPick(c.slug);
   };

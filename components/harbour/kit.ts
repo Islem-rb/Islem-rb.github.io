@@ -26,7 +26,19 @@ export const reducedMotion = (): boolean => matchMedia("(prefers-reduced-motion:
  */
 export function createStage(
   canvas: HTMLCanvasElement,
-  look: { angle: number; height: number; distance: number; target: [number, number, number]; bleed?: { left: number; bottom: number } },
+  // Read on every frame, so a scene can move its own camera.
+  look: {
+    angle: number;
+    height: number;
+    distance: number;
+    target: [number, number, number];
+    /** How far the canvas reaches beyond the picture, as a share of it. */
+    bleed?: { left: number; right: number; bottom: number };
+    /** Sets the distance for a canvas size, and where its centre sits (0 to 1). */
+    fit?: (w: number, h: number) => { distance: number; x: number; y: number };
+    /** Lets people turn the scene by dragging, up to this many radians. */
+    turn?: number;
+  },
   frame: (seconds: number, delta: number) => void,
 ): Stage {
   const renderer = new THREE.WebGLRenderer({
@@ -36,7 +48,7 @@ export function createStage(
     failIfMajorPerformanceCaveat: !forced(),
     preserveDrawingBuffer: forced(),
   });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, look.fit ? 1.5 : 2));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
 
@@ -52,7 +64,7 @@ export function createStage(
   sun.shadow.bias = -0.0006;
   scene.add(sky, sun);
 
-  const sea = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.ShadowMaterial({ opacity: 0.22 }));
+  const sea = new THREE.Mesh(new THREE.PlaneGeometry(400, 200), new THREE.ShadowMaterial({ opacity: 0.22 }));
   sea.rotation.x = -Math.PI / 2;
   sea.receiveShadow = true;
   scene.add(sea);
@@ -69,16 +81,48 @@ export function createStage(
   };
   if (!still) addEventListener("pointermove", onMove, { passive: true });
 
+  let turned = 0;
+  let wanted = 0;
+  let grip: number | null = null;
+  const limit = look.turn ?? 0;
+  const hold = (e: PointerEvent) => {
+    grip = e.clientX;
+    delete canvas.dataset.dragged;
+  };
+  const drag = (e: PointerEvent) => {
+    if (grip === null || !(e.buttons & 1)) return;
+    const by = e.clientX - grip;
+    if (Math.abs(by) < 6 && !("dragged" in canvas.dataset)) return;
+    canvas.dataset.dragged = "";
+    wanted = Math.max(-limit, Math.min(limit, wanted - by * 0.005));
+    grip = e.clientX;
+  };
+  const drop = () => {
+    grip = null;
+  };
+  if (limit) {
+    canvas.addEventListener("pointerdown", hold);
+    addEventListener("pointermove", drag, { passive: true });
+    addEventListener("pointerup", drop);
+    addEventListener("pointercancel", drop);
+  }
+
   const draw = (seconds: number, delta: number) => {
     cx += (px - cx) * Math.min(1, delta * 3);
     cy += (py - cy) * Math.min(1, delta * 3);
-    const a = look.angle + cx * 0.22;
+    turned += (wanted - turned) * (still ? 1 : Math.min(1, delta * 7));
+    const a = look.angle + turned + cx * 0.22;
     camera.position.set(
       look.target[0] + Math.sin(a) * look.distance,
       look.distance * (look.height + cy * 0.07),
       look.target[2] + Math.cos(a) * look.distance,
     );
     camera.lookAt(...look.target);
+    if (look.fit) {
+      sun.position.x = look.target[0] - 18;
+      sun.target.position.x = look.target[0];
+      sun.target.updateMatrixWorld();
+    }
     frame(seconds, delta);
     renderer.render(scene, camera);
   };
@@ -100,12 +144,15 @@ export function createStage(
     const { clientWidth: w, clientHeight: h } = canvas;
     if (!w || !h) return;
     renderer.setSize(w, h, false);
-    // `bleed`: how far the canvas reaches beyond the picture, as a share of it.
-    const { left, bottom } = look.bleed ?? { left: 0, bottom: 0 };
-    const pw = w / (1 + left);
+    const { left, right, bottom } = look.bleed ?? { left: 0, right: 0, bottom: 0 };
+    const pw = w / (1 + left + right);
     const ph = h / (1 + bottom);
     camera.aspect = pw / ph;
-    camera.setViewOffset(pw, ph, -left * pw, 0, w, h);
+    if (look.fit) {
+      const f = look.fit(w, h);
+      look.distance = f.distance;
+      camera.setViewOffset(w, h, (0.5 - f.x) * w, (0.5 - f.y) * h, w, h);
+    } else camera.setViewOffset(pw, ph, -left * pw, 0, w, h);
     draw(last / 1000, 0);
   });
   resize.observe(canvas);
@@ -129,6 +176,10 @@ export function createStage(
     },
     dispose() {
       removeEventListener("pointermove", onMove);
+      removeEventListener("pointermove", drag);
+      removeEventListener("pointerup", drop);
+      removeEventListener("pointercancel", drop);
+      canvas.removeEventListener("pointerdown", hold);
       watcher.disconnect();
       resize.disconnect();
       scene.traverse((o) => {
@@ -209,13 +260,15 @@ export function container(
   return box(parent, size, [side, side, side, side, name ? steel(color, name, ink) : side, side], at);
 }
 
-function lamp(parent: THREE.Object3D, at: [number, number, number], power: number, reach: number): void {
+/** Lit at night only, like `glass`. */
+export function lamp(parent: THREE.Object3D, at: [number, number, number], power: number, reach: number): void {
   const light = new THREE.PointLight(LAMP, power, reach, 1.6);
+  light.visible = false;
   light.position.set(...at);
   parent.add(light);
 }
 
-function glass(parent: THREE.Object3D, size: [number, number, number], at: [number, number, number]): void {
+export function glass(parent: THREE.Object3D, size: [number, number, number], at: [number, number, number]): void {
   const m = new THREE.MeshStandardMaterial({ color: 0x16323b, emissive: 0xffc970, emissiveIntensity: 0, roughness: 0.4 });
   const mesh = box(parent, size, m, at);
   mesh.castShadow = false;
@@ -309,3 +362,48 @@ export async function stencilReady(): Promise<void> {
   const family = getComputedStyle(document.body).getPropertyValue("--font-condensed").split(",")[0];
   if (family) await document.fonts.load(`700 100px ${family}`).catch(() => undefined);
 }
+
+export type Tick = (time: number) => void;
+
+/** A gull on a lazy circle. Returns its frame update. */
+export function buildGull(scene: THREE.Object3D, at: [number, number, number], radius: number, phase: number): Tick {
+  const gull = new THREE.Group();
+  scene.add(gull);
+  box(gull, [0.26, 0.24, 1.1], 0xffffff, [0, 0, 0]);
+  box(gull, [0.12, 0.1, 0.3], 0xefb02e, [0, 0, 0.65]);
+  const wings = [-1, 1].map((side) => {
+    const pivot = new THREE.Group();
+    gull.add(pivot);
+    box(pivot, [1.15, 0.06, 0.46], 0xffffff, [side * 0.62, 0, 0]);
+    box(pivot, [0.4, 0.06, 0.3], 0x24363c, [side * 1.36, 0, -0.05]);
+    return { pivot, side };
+  });
+  return (time) => {
+    const a = time * 0.32 + phase;
+    gull.position.set(at[0] + Math.cos(a) * radius, at[1] + Math.sin(a * 2.3) * 0.7, at[2] + Math.sin(a) * radius * 0.6);
+    gull.rotation.set(0.35, -a, 0.4);
+    // Flap for a while, then glide.
+    const flap = Math.sin(time * 7 + phase) * Math.max(0.12, Math.sin(time * 0.7 + phase));
+    for (const { pivot, side } of wings) pivot.rotation.z = side * (0.12 + flap * 0.55);
+  };
+}
+
+/** Puffs of smoke that rise, grow and fade. */
+export function buildSmoke(parent: THREE.Object3D, [x, y, z]: [number, number, number]): Tick {
+  const puffs = Array.from({ length: 6 }, () => {
+    const m = new THREE.Mesh(
+      new THREE.IcosahedronGeometry(0.55, 1),
+      new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, depthWrite: false, roughness: 1 }),
+    );
+    parent.add(m);
+    return m;
+  });
+  return (time) =>
+    puffs.forEach((m, i) => {
+      const t = (time * 0.16 + i / puffs.length) % 1;
+      m.position.set(x + t * 2.6, y + t * 4.4, z + Math.sin(i * 2 + t * 3) * 0.4);
+      m.scale.setScalar(0.4 + t * 1.5);
+      m.material.opacity = 0.5 * (1 - t) * Math.min(1, t * 8);
+    });
+}
+

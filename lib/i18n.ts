@@ -39,6 +39,18 @@ const en = {
     read: "Read about it",
     back: "Back on board",
   },
+  voyage: {
+    title: "From my keyboard to production",
+    skip: "Skip to my experience",
+    scene: "A container follows a quay: a laptop, a workshop, a scanner, a ship with a canary on board, then a lighthouse.",
+    steps: [
+      { title: "I write the code", text: "The product comes first: its API, its data and the screens people use.", tools: "Java, Python, JavaScript, Spring Boot, FastAPI, Angular" },
+      { title: "The pipeline builds and tests it", text: "Every push runs the tests, then packs the code into a container.", tools: "GitHub Actions, Jenkins, Docker" },
+      { title: "It is scanned and signed", text: "Leaked secrets and known flaws show up here, and the image gets its signature.", tools: "Gitleaks, Trivy, Cosign" },
+      { title: "A canary goes first", text: "A small share of the traffic tries the new version. If it fails, it comes back by itself.", tools: "Kubernetes, Argo CD, Argo Rollouts" },
+      { title: "I keep watch", text: "Dashboards and alerts tell me something is wrong before users do.", tools: "Prometheus, Grafana, Loki, Alertmanager" },
+    ],
+  },
   lab: {
     title: "Break this release yourself",
     intro: "Each container carries a tenth of the traffic. Decide how buggy version 2 is, then release it.",
@@ -168,6 +180,18 @@ const fr: Dictionary = {
     list: "Projets à bord",
     read: "Lire le projet",
     back: "Remettre à bord",
+  },
+  voyage: {
+    title: "De mon clavier à la production",
+    skip: "Aller à mon expérience",
+    scene: "Un conteneur longe un quai : un ordinateur, un atelier, un scanner, un navire avec un canari à bord, puis un phare.",
+    steps: [
+      { title: "J’écris le code", text: "Le produit d’abord : son API, ses données et les écrans que les gens utilisent.", tools: "Java, Python, JavaScript, Spring Boot, FastAPI, Angular" },
+      { title: "Le pipeline le construit et le teste", text: "Chaque push lance les tests, puis emballe le code dans un conteneur.", tools: "GitHub Actions, Jenkins, Docker" },
+      { title: "Il est scanné et signé", text: "Les secrets exposés et les failles connues apparaissent ici, et l’image reçoit sa signature.", tools: "Gitleaks, Trivy, Cosign" },
+      { title: "Un canari part en premier", text: "Une petite part du trafic essaie la nouvelle version. Si elle échoue, elle revient toute seule.", tools: "Kubernetes, Argo CD, Argo Rollouts" },
+      { title: "Je continue de veiller", text: "Tableaux de bord et alertes me signalent un problème avant les utilisateurs.", tools: "Prometheus, Grafana, Loki, Alertmanager" },
+    ],
   },
   lab: {
     title: "Cassez cette release vous-même",

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { Harbour } from "@/components/harbour/harbour";
+import { Voyage } from "@/components/harbour/voyage";
 import { Experience, Tools } from "@/components/pages/shared";
 import { CARGO } from "@/lib/cargo";
 import { getProjects } from "@/lib/content";
@@ -15,6 +16,7 @@ export function HomePage({ lang }: { lang: Lang }): ReactNode {
   return (
     <main id="main-content">
       <Harbour lang={lang} crates={crates} />
+      <Voyage lang={lang} />
       <Experience lang={lang} brief />
       <Tools lang={lang} />
     </main>

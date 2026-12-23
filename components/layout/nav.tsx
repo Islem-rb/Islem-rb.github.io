@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
+import { Logo } from "@/components/layout/logo";
 import { getDictionary, localePath, stripLocale, type Lang } from "@/lib/i18n";
 
 export function Nav({ lang }: { lang: Lang }): ReactNode {
@@ -17,6 +18,7 @@ export function Nav({ lang }: { lang: Lang }): ReactNode {
     <header className="bar">
       <nav className="wrap" aria-label={t.label}>
         <Link className="name" href={localePath(lang, "/")}>
+          <Logo />
           Islem Rebhi
         </Link>
         {(["projects", "about"] as const).map((page) => (
