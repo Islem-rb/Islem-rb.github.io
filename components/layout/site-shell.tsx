@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import "@/app/globals.css";
 import { Analytics } from "@/components/layout/analytics";
 import { Contact } from "@/components/layout/contact";
+import { Motion } from "@/components/layout/motion";
 import { Nav } from "@/components/layout/nav";
 import { Providers } from "@/components/layout/providers";
 import { getDictionary, type Lang } from "@/lib/i18n";
@@ -36,6 +37,7 @@ export function SiteShell({ lang, children }: Readonly<{ lang: Lang; children: R
           </a>
           <Nav lang={lang} />
           {children}
+          <Motion />
           <Contact lang={lang} />
         </Providers>
         <Analytics />

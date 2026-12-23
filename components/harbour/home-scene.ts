@@ -23,12 +23,26 @@ export async function mountHome(canvas: HTMLCanvasElement, onPick: (slug: string
   const holdIntro = new URLSearchParams(location.search).get("3d") === "poster";
   let selected = -1;
   let hovered = -1;
+  let sail = 0;
   let intro = still ? 1 : 0;
 
-  const stage = createStage(canvas, { angle: -0.42, height: 0.47, distance: 72, target: [1, 9.4, -4] }, (time, delta) => {
+  const stage = createStage(canvas, { angle: -0.42, height: 0.47, distance: 72, target: [1, 9.4, -4], bleed: { left: 0.5, bottom: 0.4 } }, (time, delta) => {
     if (!still) {
       ship.position.y = Math.sin(time / 1.4) * 0.1;
       ship.rotation.x = Math.sin(time / 1.9) * 0.005;
+    }
+    // Scrolling away sends the ship out of the harbour.
+    if (!still) {
+      const b = canvas.getBoundingClientRect();
+      const gone = clamp01((-b.top / b.height) * 1.7);
+      sail += (gone - sail) * Math.min(1, delta * 5);
+      ship.position.x = -34 * sail * sail;
+      waves.forEach((w, i) => {
+        w.position.x = ((((w.userData.x + time * 0.7 + 34) % 58) + 58) % 58) - 34;
+        w.scale.x = 0.6 + 0.4 * Math.sin(time * 1.3 + i * 2.1);
+      });
+      wake.scale.x = Math.max(0.001, Math.min(1, sail * 2.4));
+      wake.position.x = ship.position.x + 15;
     }
     if (!holdIntro) intro = Math.min(1, intro + delta / 3.4);
 
@@ -48,7 +62,7 @@ export async function mountHome(canvas: HTMLCanvasElement, onPick: (slug: string
       m.position.y = slotY(i);
       m.position.z += (FRONT + out - m.position.z) * (still ? 1 : Math.min(1, delta * 8));
     });
-    hook(x, y + 1.5 + away * 5, z - away * 9);
+    hook(x + (intro < 0.84 ? ship.position.x : 0), y + 1.5 + away * 5, z - away * 9);
   });
   const { scene, camera } = stage;
 
@@ -65,6 +79,26 @@ export async function mountHome(canvas: HTMLCanvasElement, onPick: (slug: string
   const hook = buildCrane(scene, 20);
   const crates = CARGO.map((c, i) => container(ship, SIZE, [slotX(i), slotY(i), FRONT], c.color, c.label, c.ink));
   for (let i = 0; i < 9; i++) box(ship, SIZE, spare[(i * 5 + 2) % 6]!, [slotX(i), slotY(i), -1.5]);
+
+  const foam = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.22, depthWrite: false });
+  const strip = (length: number, width: number, x: number, z: number, parent: THREE.Object3D = scene) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(length, width), foam);
+    m.rotation.x = -Math.PI / 2;
+    m.position.set(x, 0.06, z);
+    parent.add(m);
+    return m;
+  };
+  // Small waves in front of the ship, and the wake it leaves behind.
+  const waves = still ? [] : Array.from({ length: 16 }, (_, i) => {
+    const x = -34 + ((i * 17) % 58);
+    const w = strip(1.6 + (i % 4) * 0.7, 0.14, x, 5.6 + ((i * 7) % 11) * 0.85);
+    w.userData.x = x;
+    return w;
+  });
+  const wake = new THREE.Group();
+  scene.add(wake);
+  wake.scale.x = 0.001;
+  for (const [z, l] of [[-2.2, 13], [0, 18], [2.2, 13], [3.6, 8]] as const) strip(l, 0.3, l / 2, z + 1.5, wake);
 
   const ray = new THREE.Raycaster();
   const point = new THREE.Vector2();

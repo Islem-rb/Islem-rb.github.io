@@ -5,8 +5,8 @@ import type { ReactNode } from "react";
 
 import { CanaryLab } from "@/components/harbour/canary-lab";
 import { ArchitectureDiagram } from "@/components/projects/architecture-diagram";
+import { Cover } from "@/components/projects/cover";
 import { DemoMedia } from "@/components/projects/demo";
-import { cargoOf } from "@/lib/cargo";
 import { getArchitecture, getLessons } from "@/lib/case-studies";
 import { getProjects, PROJECTS } from "@/lib/content";
 import { getDictionary, localePath, type Lang } from "@/lib/i18n";
@@ -30,20 +30,24 @@ export function ProjectPage({ lang, slug }: { lang: Lang; slug: string }): React
   if (!project) notFound();
 
   const next = projects[(index + 1) % projects.length]!;
-  const paint = cargoOf(slug);
-  const nextPaint = cargoOf(next.slug);
   const architecture = getArchitecture(lang, slug);
   const lessons = getLessons(lang, slug);
 
   return (
     <main id="main-content">
-      <section className="head" style={{ background: paint.color, color: paint.ink }}>
+      <section className="head sea">
         <div className="wrap split">
           <div>
             <Link href={localePath(lang, "/projects")}>{t.back}</Link>
             <h1>{project.name}</h1>
             <p className="lead">{project.headline}</p>
             <p>{project.meta}</p>
+            {project.figure ? (
+              <p className="big">
+                <strong data-count>{project.figure.value}</strong>
+                {project.figure.label}
+              </p>
+            ) : null}
             {project.repo || project.live ? (
               <div className="actions">
                 {project.live ? (
@@ -59,12 +63,7 @@ export function ProjectPage({ lang, slug }: { lang: Lang; slug: string }): React
               </div>
             ) : null}
           </div>
-          {project.figure ? (
-            <p className="big">
-              <strong>{project.figure.value}</strong>
-              {project.figure.label}
-            </p>
-          ) : null}
+          <Cover slug={slug} />
         </div>
       </section>
 
@@ -132,7 +131,7 @@ export function ProjectPage({ lang, slug }: { lang: Lang; slug: string }): React
         </section>
       ) : null}
 
-      <Link className="next" href={localePath(lang, `/projects/${next.slug}`)} style={{ background: nextPaint.color, color: nextPaint.ink }}>
+      <Link className="next" href={localePath(lang, `/projects/${next.slug}`)}>
         <span className="wrap">
           {t.next}
           <strong>{next.name}</strong>

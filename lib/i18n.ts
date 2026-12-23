@@ -80,6 +80,8 @@ const en = {
   },
   projects: {
     pageTitle: "Things I’ve built",
+    filter: "Filter projects",
+    kinds: { all: "All", cloud: "Cloud and platform", product: "Products", ai: "AI and data" },
     pageIntro:
       "Cloud platforms, delivery pipelines, and the products that run on them. Each one has a short case study.",
     back: "All projects",
@@ -208,6 +210,8 @@ const fr: Dictionary = {
   },
   projects: {
     pageTitle: "Ce que j’ai construit",
+    filter: "Filtrer les projets",
+    kinds: { all: "Tous", cloud: "Cloud et plateforme", product: "Produits", ai: "IA et données" },
     pageIntro:
       "Des plateformes cloud, des pipelines de livraison et les produits qui tournent dessus. Chacun a sa courte étude de cas.",
     back: "Tous les projets",

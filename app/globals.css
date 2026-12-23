@@ -10,6 +10,7 @@
   --yellow: #efb02e;
   --red: #c93522;
   --focus: #12677c;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .dark {
   color-scheme: dark;
@@ -82,6 +83,7 @@ section, .contact { padding-block: clamp(60px, 8vw, 108px); }
 /* 3D stage: the still picture shows until the scene is drawn, or for good without WebGL. */
 .stage { position: relative; aspect-ratio: 7 / 5; background: center / contain no-repeat; }
 .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; touch-action: pan-y; }
+.stage.home canvas { left: -50%; width: 150%; height: 140%; }
 .stage[data-ready] { background-image: none !important; }
 .stage[data-ready] canvas { opacity: 1; }
 .stage.home { background-image: url("/harbour/home-day.webp"); }
@@ -154,8 +156,10 @@ dt { font-size: 28px; }
 .head .actions { margin-top: 26px; }
 .split { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 36px 64px; align-items: end; }
 .split > div > a:first-child { display: inline-block; padding: 10px 0; }
+.head .big { margin-top: 24px; }
+.split:has(.cover) { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: center; }
 .big { font-size: 19px; line-height: 1.4; }
-.big strong { display: block; font: 700 clamp(56px, 6.6vw, 96px)/1 var(--font-condensed), sans-serif; margin-bottom: 8px; }
+.big strong { display: block; font: 700 clamp(52px, 5.4vw, 80px)/1 var(--font-condensed), sans-serif; margin-bottom: 8px; font-variant-numeric: tabular-nums; }
 .spaced { margin: 56px 0 24px; }
 .lost { min-height: 100svh; display: grid; align-items: center; }
 
@@ -171,10 +175,34 @@ dt { font-size: 28px; }
   mask-composite: intersect;
 }
 
-/* Projects list: a stack of painted containers */
-.crates a { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.4fr) minmax(0, 0.8fr); gap: 8px 44px; align-items: center; padding-block: 36px; text-decoration: none; }
-.crates a:hover h2, .crates a:focus-visible h2 { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 7px; }
-.crates a:focus-visible { outline-color: currentColor; outline-offset: -4px; }
+/* Projects grid */
+.gallery { padding-top: clamp(32px, 4vw, 56px); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 32px; }
+.chips button { min-height: 44px; padding: 6px 16px; border: 0; background: var(--tint); font-weight: 600; }
+.chips button:hover { box-shadow: inset 0 -3px var(--yellow); }
+.chips button[aria-pressed="true"] { background: var(--ink); color: var(--page); }
+.grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 52px 28px; }
+.grid > li { grid-column: span 3; }
+.grid[data-filter="all"] > li:nth-child(n + 4) { grid-column: span 2; }
+.grid > .lead-card { grid-column: 1 / -1; }
+.grid a { display: block; text-decoration: none; }
+.lead-card a { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 20px 44px; align-items: center; }
+.words { padding-top: 18px; }
+.words h2 { font-size: 34px; }
+.words h2 span { padding-bottom: 4px; background: linear-gradient(var(--yellow), var(--yellow)) 0 100% / 0 4px no-repeat; transition: background-size 0.45s var(--ease); }
+.grid a:hover h2 span, .grid a:focus-visible h2 span { background-size: 100% 4px; }
+.words p { margin-top: 8px; max-width: 36em; }
+.words .meta { font-size: 16px; opacity: 0.8; }
+.lead-card h2 { font-size: clamp(40px, 4.6vw, 64px); }
+.lead-card .big { margin-top: 26px; }
+
+/* Covers: a screenshot, or a steel container carrying the name */
+.cover { --rib: repeating-linear-gradient(90deg, #0000 0 14px, #0003 14px 19px, #fff1 24px 28px, #0000 28px 34px); position: relative; overflow: hidden; aspect-ratio: 16 / 10; background: var(--deep); }
+.cover img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.cover .steel { position: absolute; inset: 0; display: grid; place-items: center; padding: 20px; text-align: center; color: #fff; background: var(--rib), #12677c; box-shadow: inset 0 0 0 12px #0003; font: 700 clamp(38px, 4.6vw, 68px)/1 var(--font-condensed), sans-serif; }
+.sea .cover .steel { background: var(--rib), var(--deep); }
+.cover > * { transition: transform 0.9s var(--ease); }
+.grid a:hover .cover > * { transform: scale(1.045); }
 
 /* Demo */
 .demo figcaption, .shots p { margin-top: 10px; font-size: 16px; }
@@ -197,7 +225,7 @@ dt { font-size: 28px; }
 .lessons h2 { margin-bottom: 24px; font-size: clamp(32px, 3.4vw, 44px); }
 .facts dd { margin: 4px 0 24px; }
 
-.next { display: block; text-decoration: none; padding-block: 40px; }
+.next { display: block; text-decoration: none; padding-block: 40px; background: var(--deep); color: #fff; }
 .next .wrap { display: block; }
 .next strong { display: block; font: 600 clamp(38px, 5vw, 64px)/1.05 var(--font-condensed), sans-serif; }
 .next:hover strong { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 7px; }
@@ -213,21 +241,53 @@ dt { font-size: 28px; }
 @media (max-width: 800px) {
   .bar nav { gap: 0 16px; min-height: 60px; }
   .bar .name { font-size: 22px; }
-  .rows > li, .rows.built > li, .split, .lessons, .crates a, .lab > .wrap, .readout { grid-template-columns: minmax(0, 1fr); }
+  .grid, .rows > li, .rows.built > li, .split, .lessons, .lead-card a, .lab > .wrap, .readout { grid-template-columns: minmax(0, 1fr); }
   .lab .stage { margin: 0 -20px; }
   .readout { margin-inline: -20px; padding-inline: 20px; }
+  .grid > li, .grid[data-filter="all"] > li:nth-child(n + 4) { grid-column: auto; }
+  .grid { gap: 40px; }
+  .words { padding-top: 0; }
+  .grid .cover + .words { padding-top: 14px; }
+  .split:has(.cover) { grid-template-columns: minmax(0, 1fr); }
   .person img { justify-self: center; }
   .arch ol { grid-auto-flow: row; }
   .arch ol > li, .arch ol > li:first-child { clip-path: none; padding: 18px 20px; }
+}
+@media (max-width: 800px) {
+  .arch::before { display: none; }
 }
 @media (max-width: 420px) {
   .bar nav { flex-wrap: wrap; padding-block: 6px; }
   .bar .name { width: 100%; min-height: 40px; }
   .bar .theme { margin-left: auto; }
 }
+/* Motion. Each plays once; `.wait` holds it until it comes into view. */
+main h1 { animation: rise 0.9s var(--ease) both; }
+@keyframes rise { from { clip-path: inset(0 0 100% 0); transform: translateY(0.4em); } to { clip-path: inset(-0.1em -0.1em -0.2em -0.1em); transform: none; } }
+
+.doors::before, .doors::after { content: ""; position: absolute; inset: 0 50% 0 0; z-index: 1; background: var(--rib), #12677c; box-shadow: inset 0 0 0 6px #0003; transform-origin: left; animation: door 1s var(--ease) 0.15s both; }
+.doors::after { inset: 0 0 0 50%; transform-origin: right; }
+@keyframes door { from { transform: none; } to { transform: scaleX(0); } }
+.quick .doors::before, .quick .doors::after, [data-back] .doors::before, [data-back] .doors::after { display: none; }
+
+/* A commit travels the pipeline and lights each stage. */
+.arch { position: relative; }
+.arch ol > li { animation: stage 0.5s ease-out calc(var(--i) * 0.45s + 0.2s) both; }
+@keyframes stage { from { background: color-mix(in srgb, var(--deep) 22%, var(--tint)); color: #0000; } to { background: var(--deep); color: #fff; } }
+.arch::before { content: ""; position: absolute; top: -20px; left: 0; width: 30px; height: 14px; background: var(--yellow); animation: commit calc(var(--n) * 0.45s + 0.3s) cubic-bezier(0.4, 0.1, 0.5, 1) both; }
+@keyframes commit { from { left: 0; opacity: 1; } 88% { opacity: 1; } to { left: calc(100% - 30px); opacity: 0; } }
+.wait, .wait *, .wait::before, .wait::after { animation-play-state: paused !important; }
+
+::view-transition-group(.grow), ::view-transition-group(.move) { animation-duration: 0.55s; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
+::view-transition-old(.grow), ::view-transition-new(.grow) { height: 100%; object-fit: cover; object-position: top; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.3s; }
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  *, ::before, ::after { animation: none !important; transition: none !important; }
+  .doors::before, .doors::after, .arch::before { display: none; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
 @media print {
-  .stage, .manifest, .theme { display: none; }
+  .stage, .manifest, .theme, .chips, .doors::before, .doors::after, .arch::before { display: none; }
 }

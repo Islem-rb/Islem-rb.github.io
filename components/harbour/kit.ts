@@ -26,7 +26,7 @@ export const reducedMotion = (): boolean => matchMedia("(prefers-reduced-motion:
  */
 export function createStage(
   canvas: HTMLCanvasElement,
-  look: { angle: number; height: number; distance: number; target: [number, number, number] },
+  look: { angle: number; height: number; distance: number; target: [number, number, number]; bleed?: { left: number; bottom: number } },
   frame: (seconds: number, delta: number) => void,
 ): Stage {
   const renderer = new THREE.WebGLRenderer({
@@ -100,8 +100,12 @@ export function createStage(
     const { clientWidth: w, clientHeight: h } = canvas;
     if (!w || !h) return;
     renderer.setSize(w, h, false);
-    camera.aspect = w / h;
-    camera.updateProjectionMatrix();
+    // `bleed`: how far the canvas reaches beyond the picture, as a share of it.
+    const { left, bottom } = look.bleed ?? { left: 0, bottom: 0 };
+    const pw = w / (1 + left);
+    const ph = h / (1 + bottom);
+    camera.aspect = pw / ph;
+    camera.setViewOffset(pw, ph, -left * pw, 0, w, h);
     draw(last / 1000, 0);
   });
   resize.observe(canvas);

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 import type { Architecture } from "@/lib/case-studies";
 
@@ -13,10 +13,10 @@ export function ArchitectureDiagram({
   feedbackLabel: string;
 }): ReactNode {
   return (
-    <figure className="arch">
+    <figure className="arch" data-reveal style={{ "--n": lanes.length } as CSSProperties}>
       <ol aria-label={label}>
-        {lanes.map((lane) => (
-          <li key={lane.title}>
+        {lanes.map((lane, i) => (
+          <li key={lane.title} style={{ "--i": i } as CSSProperties}>
             <h3>{lane.title}</h3>
             <ul>
               {lane.nodes.map((node) => (
