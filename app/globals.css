@@ -164,7 +164,12 @@ dt { font-size: 28px; }
 .person p { max-width: 36em; margin-bottom: 16px; font-size: 18px; }
 .person .split > div { padding-bottom: clamp(36px, 5vw, 72px); }
 .person .split > div > a { display: inline-block; padding: 10px 0; }
-.person img { width: 100%; max-width: 448px; justify-self: end; }
+.person img {
+  width: 100%; max-width: 448px; justify-self: end;
+  /* Fades the photo's own backdrop into the field. */
+  mask: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent), linear-gradient(transparent, #000 12%);
+  mask-composite: intersect;
+}
 
 /* Projects list: a stack of painted containers */
 .crates a { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.4fr) minmax(0, 0.8fr); gap: 8px 44px; align-items: center; padding-block: 36px; text-decoration: none; }

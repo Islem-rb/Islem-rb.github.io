@@ -77,7 +77,6 @@ const en = {
     basedIn: "Based in",
     lookingFor: "Looking for",
     lookingForValue: "A six-month PFE internship from January 2027, in Tunisia, in Europe or remote",
-    otherCv: "CV en français",
   },
   projects: {
     pageTitle: "Things I’ve built",
@@ -206,7 +205,6 @@ const fr: Dictionary = {
     basedIn: "Basé à",
     lookingFor: "Recherche",
     lookingForValue: "Un stage PFE de six mois à partir de janvier 2027, en Tunisie, en Europe ou à distance",
-    otherCv: "CV in English",
   },
   projects: {
     pageTitle: "Ce que j’ai construit",

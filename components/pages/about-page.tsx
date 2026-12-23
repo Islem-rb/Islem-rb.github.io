@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import { Experience, Tools } from "@/components/pages/shared";
-import { getEducation, getLanguages, profile } from "@/lib/content";
+import { cvFor, getEducation, getLanguages, profile } from "@/lib/content";
 import { getDictionary, type Lang } from "@/lib/i18n";
 
 function B({ children }: { children: ReactNode }): ReactNode {
@@ -35,7 +35,7 @@ const BIO: Record<Lang, { hello: string; paragraphs: ReactNode[] }> = {
     ],
   },
   fr: {
-    hello: "Bonjour ! Je suis",
+    hello: "Bonjour ! Je suis",
     paragraphs: [
       <>
         <B>Ingénieur logiciel, cloud et DevOps</B>, en dernière année à ESPRIT,
@@ -65,7 +65,6 @@ const BIO: Record<Lang, { hello: string; paragraphs: ReactNode[] }> = {
 export function AboutPage({ lang }: { lang: Lang }): ReactNode {
   const bio = BIO[lang];
   const t = getDictionary(lang).about;
-  const other: Lang = lang === "en" ? "fr" : "en";
   return (
     <main id="main-content">
       <section className="head person">
@@ -77,8 +76,8 @@ export function AboutPage({ lang }: { lang: Lang }): ReactNode {
             {bio.paragraphs.map((p, i) => (
               <p key={i}>{p}</p>
             ))}
-            <a href={profile.cv[other]} download hrefLang={other} lang={other}>
-              {t.otherCv}
+            <a href={cvFor(lang)} download>
+              {getDictionary(lang).contact.cv}
             </a>
           </div>
           <img src={profile.portrait.light} alt={profile.name} width={448} height={448} />
